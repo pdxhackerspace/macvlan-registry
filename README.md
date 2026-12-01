@@ -1,8 +1,8 @@
 # macvlan-registry
 
 [![CI](https://github.com/pdxhackerspace/macvlan-registry/actions/workflows/ci.yaml/badge.svg)](https://github.com/pdxhackerspace/macvlan-registry/actions/workflows/ci.yaml)
-[![Ruby 4.0](https://img.shields.io/badge/ruby-4.0-CC342D?logo=ruby&logoColor=white)](https://www.ruby-lang.org/)
-[![Rails 8.1](https://img.shields.io/badge/rails-8.1-D30001?logo=rubyonrails&logoColor=white)](https://rubyonrails.org/)
+[![Ruby 4.0](https://img.shields.io/badge/ruby-4.0-blue?logo=ruby&logoColor=white)](https://www.ruby-lang.org/)
+[![Rails 8.1](https://img.shields.io/badge/rails-8.1-blue?logo=rubyonrails&logoColor=white)](https://rubyonrails.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Hands out IPv4 and MAC address pairs for Docker MACVLAN containers, so two
