@@ -1,0 +1,36 @@
+<% content_for :title, 'Leases' %>
+<div class="heading">
+  <h1><%= admin? ? 'All leases' : 'Your leases' %><%= " for #{@owner.display_name}" if @owner %></h1>
+  <%= link_to 'New lease', new_lease_path, class: 'button primary' %>
+</div>
+
+<nav class="filters">
+  <%= link_to 'All', leases_path(owner: params[:owner]), class: ('current' if @state.nil?) %>
+  <% Lease::STATES.each do |state| %>
+    <%= link_to state.capitalize, leases_path(state: state, owner: params[:owner]), class: ('current' if @state == state) %>
+  <% end %>
+</nav>
+
+<% if @leases.empty? %>
+  <p class="muted">No leases<%= " in state #{@state}" if @state %>.</p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th><th>IPv4</th><th>MAC</th><% if admin? %><th>Owner</th><% end %><th>State</th><th>Expires</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @leases.each do |lease| %>
+        <tr>
+          <td><%= link_to lease.name, lease %><% if lease.hostname %><div class="muted"><%= lease.hostname %></div><% end %></td>
+          <td class="mono"><%= lease.ipv4 %></td>
+          <td class="mono"><%= lease.mac %></td>
+          <% if admin? %><td><%= link_to lease.user.display_name, user_path(lease.user) %></td><% end %>
+          <td><%= render 'state', lease: lease %></td>
+          <td><time datetime="<%= lease.expires_at.iso8601 %>"><%= lease.expires_at.to_date %></time></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

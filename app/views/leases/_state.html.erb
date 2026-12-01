@@ -1,0 +1,2 @@
+<span class="state state-<%= lease.state %>"><%= lease.state %></span>
+<% unless lease.in_pool? %><span class="state state-warn" title="Outside the pool as configured now">outside pool</span><% end %>

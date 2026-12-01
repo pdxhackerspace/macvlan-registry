@@ -1,0 +1,20 @@
+<% content_for :title, 'Users' %>
+<div class="heading">
+  <h1>Users</h1>
+  <%= link_to 'Add user', new_user_path, class: 'button' %>
+</div>
+<table>
+  <thead><tr><th>Name</th><th>Email</th><th>Username</th><th>Role</th><th>Live leases</th><th>Last sign-in</th></tr></thead>
+  <tbody>
+    <% @users.each do |user| %>
+      <tr>
+        <td><%= link_to user.display_name, user %></td>
+        <td><%= user.email %></td>
+        <td><%= user.username %></td>
+        <td><%= user.admin ? 'admin' : 'user' %><%= ' (local)' if user.local %></td>
+        <td><%= @lease_counts.fetch(user.id, 0) %></td>
+        <td><%= user.last_login_at ? "#{time_ago_in_words(user.last_login_at)} ago" : 'never' %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

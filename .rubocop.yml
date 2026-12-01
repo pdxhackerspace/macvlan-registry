@@ -1,0 +1,58 @@
+# Style follows pdxhackerspace/member-zone: single quotes, 120-character lines,
+# no frozen-string-literal comments, every new cop enabled.
+plugins:
+  - rubocop-rails
+  - rubocop-minitest
+
+AllCops:
+  NewCops: enable
+  TargetRubyVersion: 4.0
+  Exclude:
+    - bin/*
+    - db/schema.rb
+    - vendor/**/*
+    - tmp/**/*
+    - coverage/**/*
+
+Layout/LineLength:
+  Max: 120
+
+Style/Documentation:
+  Enabled: false
+
+Style/FrozenStringLiteralComment:
+  EnforcedStyle: never
+
+Metrics/MethodLength:
+  Max: 25
+
+Metrics/ClassLength:
+  Max: 250
+
+Metrics/AbcSize:
+  Max: 25
+
+Metrics/BlockLength:
+  Exclude:
+    - config/**/*
+    - test/**/*
+
+Minitest/MultipleAssertions:
+  Max: 20
+
+Rails/ApplicationController:
+  Exclude:
+    - app/controllers/api/v1/base_controller.rb
+
+# A single-language admin tool: messages live next to the code that sends them.
+Rails/I18nLocaleTexts:
+  Enabled: false
+
+# Keyword arguments name themselves; long lists of them read fine.
+Metrics/ParameterLists:
+  CountKeywordArgs: false
+
+# Plain Ruby run outside Rails (pre-commit hooks): no ActiveSupport there.
+Rails:
+  Exclude:
+    - scripts/**/*

@@ -1,0 +1,15 @@
+# Keep the build context small and secret-free.
+.git/
+.github/
+.env
+.env.*
+/log/*
+/tmp/*
+/coverage/
+/public/assets
+/config/master.key
+/test/
+/docs/
+docker-compose*.yaml
+Dockerfile
+PLAN.md

@@ -1,0 +1,64 @@
+# Production, from the released image.
+#   cp .env.example .env   # then fill it in
+#   docker compose -f docker-compose.prod.yaml run --rm migrate
+#   docker compose -f docker-compose.prod.yaml up -d
+name: macvlan-registry
+
+x-app: &app
+  image: ghcr.io/pdxhackerspace/macvlan-registry:${MACVLAN_REGISTRY_TAG:-latest}
+  # To try a local build instead: docker compose -f docker-compose.prod.yaml build
+  build:
+    context: .
+    target: production
+  env_file: .env
+  environment:
+    DB_HOST: db
+    DB_USERNAME: macvlan_registry
+    DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+  read_only: true
+  tmpfs:
+    - /rails/tmp:uid=1000,gid=1000
+    - /tmp:mode=1777
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:19-trixie
+    environment:
+      POSTGRES_USER: macvlan_registry
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: macvlan_registry_production
+    volumes:
+      - db-data:/var/lib/postgresql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "macvlan_registry"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    <<: *app
+    ports:
+      - "${PORT:-3000}:3000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  migrate:
+    <<: *app
+    command: ["bin/rails", "db:prepare"]
+    restart: "no"
+    profiles: [tools]
+
+volumes:
+  db-data:

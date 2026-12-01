@@ -1,0 +1,10 @@
+#!/bin/sh
+# Runs before the production command. Migrations are not run here: they are
+# applied by the explicit `migrate` service (see docker-compose.prod.yaml).
+set -e
+
+# Jemalloc is not installed; nothing to preload. Remove a stale pid from a
+# container that was killed rather than stopped.
+rm -f /rails/tmp/pids/server.pid
+
+exec "$@"

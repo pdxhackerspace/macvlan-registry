@@ -1,0 +1,21 @@
+<% content_for :title, @user.display_name %>
+<div class="heading">
+  <h1><%= @user.display_name %></h1>
+  <%= link_to 'Their leases', leases_path(owner: @user.id), class: 'button' %>
+</div>
+<dl class="details">
+  <dt>Email</dt><dd><%= @user.email || '—' %></dd>
+  <dt>Username</dt><dd><%= @user.username || '—' %></dd>
+  <dt>Role</dt><dd><%= @user.admin ? 'admin' : 'user' %><%= ' (local account)' if @user.local %></dd>
+  <dt>Signs in with</dt><dd><%= @user.local ? 'local account' : (@user.oidc_sub ? 'Authentik' : 'has not signed in yet') %></dd>
+  <dt>Leases</dt><dd><%= @leases.size %></dd>
+  <dt>API keys</dt><dd><%= @api_keys.count(&:usable?) %> usable</dd>
+</dl>
+<p class="muted">Admin rights come from the Authentik group and are refreshed at every sign-in.</p>
+<% unless @user == current_user || @user.local %>
+  <details class="danger">
+    <summary>Delete…</summary>
+    <p>Deletes <%= @user.display_name %>, their <%= @leases.size %> leases (freeing the addresses at once) and their API keys.</p>
+    <%= button_to 'Delete user', user_path(@user), method: :delete, class: 'danger' %>
+  </details>
+<% end %>

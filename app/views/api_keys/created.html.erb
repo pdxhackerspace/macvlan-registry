@@ -1,0 +1,7 @@
+<% content_for :title, 'API key created' %>
+<section class="narrow">
+  <h1>API key created</h1>
+  <p><strong>Copy it now.</strong> It is shown only this once; only a digest of it is stored.</p>
+  <pre class="mono token"><%= @api_key.token %></pre>
+  <p><%= link_to 'Done', api_keys_path, class: 'button' %></p>
+</section>

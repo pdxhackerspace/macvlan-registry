@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/). Versions are the repository's `v*`
+tags; each GitHub Release lists the changes it shipped.
+
+## [Unreleased]
+
+### Added
+
+- Leases of an IPv4 address and a MAC address derived from it, from a pool set
+  by `MACVLAN_SUBNET`, `MACVLAN_RANGE_START`/`_END`, `MACVLAN_GATEWAY` and
+  `MACVLAN_BASE_MAC`.
+- Six-month lifetime (`LEASE_DEFAULT_MONTHS`); pause, resume, renew, expire;
+  expired addresses reserved for `LEASE_REUSE_GRACE_DAYS` before reuse;
+  per-user limit `LEASE_MAX_PER_USER`.
+- Sign-in with Authentik (OIDC), admins from `OIDC_ADMIN_GROUP`, and one local
+  admin account from `.env`.
+- Web UI for leases, API keys, users and the network.
+- JSON API for leases, API keys, users and the network, with read-only keys.
+- MemberZone credential provider script and `/api/v1/member_zone/*` endpoints.
+- Docker image, compose files for development, tests, lint and production.

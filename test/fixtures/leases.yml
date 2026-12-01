@@ -1,0 +1,13 @@
+alice_box:
+  user: alice
+  name: alice-box
+  ipv4_address: 10.20.0.10
+  mac_address: 02:42:0a:14:00:00
+  expires_at: <%= 3.months.from_now.to_fs(:db) %>
+
+bob_box:
+  user: bob
+  name: bob-box
+  ipv4_address: 10.20.0.11
+  mac_address: 02:42:0a:14:00:01
+  expires_at: <%= 3.months.from_now.to_fs(:db) %>

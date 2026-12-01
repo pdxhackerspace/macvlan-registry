@@ -1,0 +1,29 @@
+<% content_for :title, 'API keys' %>
+<div class="heading">
+  <h1><%= admin? ? 'All API keys' : 'Your API keys' %></h1>
+  <%= link_to 'New API key', new_api_key_path, class: 'button primary' %>
+</div>
+<p class="muted">Send a key as <code>Authorization: Bearer &lt;key&gt;</code>. See docs/api.md.</p>
+
+<% if @api_keys.empty? %>
+  <p class="muted">No API keys.</p>
+<% else %>
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Key</th><% if admin? %><th>Owner</th><% end %><th>Access</th><th>State</th><th>Last used</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% @api_keys.each do |key| %>
+        <tr>
+          <td><%= key.name %></td>
+          <td class="mono"><%= key.token_prefix %>…</td>
+          <% if admin? %><td><%= key.user.display_name %></td><% end %>
+          <td><%= key.read_only ? 'read-only' : 'read-write' %></td>
+          <td><span class="state state-<%= key.state %>"><%= key.state %></span></td>
+          <td><%= key.last_used_at ? "#{time_ago_in_words(key.last_used_at)} ago" : 'never' %></td>
+          <td><%= button_to 'Revoke', api_key_path(key), method: :delete, class: 'link' if key.usable? %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

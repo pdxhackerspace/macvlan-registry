@@ -1,0 +1,37 @@
+<% content_for :title, @lease.name %>
+<div class="heading">
+  <h1><%= @lease.name %> <%= render 'state', lease: @lease %></h1>
+  <%= link_to 'Edit', edit_lease_path(@lease), class: 'button' %>
+</div>
+
+<dl class="details">
+  <dt>IPv4 address</dt><dd class="mono"><%= @lease.ipv4 %></dd>
+  <dt>MAC address</dt><dd class="mono"><%= @lease.mac %></dd>
+  <dt>Network</dt><dd class="mono"><%= AppConfig.current.pool.cidr %></dd>
+  <% if AppConfig.current.pool.gateway %><dt>Gateway</dt><dd class="mono"><%= AppConfig.current.pool.gateway %></dd><% end %>
+  <dt>Hostname</dt><dd><%= @lease.hostname || '—' %></dd>
+  <dt>Owner</dt><dd><%= admin? ? link_to(@lease.user.display_name, user_path(@lease.user)) : @lease.user.display_name %></dd>
+  <dt>Expires</dt><dd><%= @lease.expires_at.to_fs(:long) %></dd>
+  <% if @lease.paused? %><dt>Paused</dt><dd><%= @lease.paused_at.to_fs(:long) %></dd><% end %>
+  <% if @lease.note %><dt>Note</dt><dd><%= simple_format(@lease.note) %></dd><% end %>
+</dl>
+
+<h2>Use it</h2>
+<pre class="mono">docker run --network &lt;your-macvlan-network&gt; --ip <%= @lease.ipv4 %> --mac-address <%= @lease.mac %> ...</pre>
+
+<div class="actions">
+  <%= button_to 'Renew', renew_lease_path(@lease), title: "Expire #{AppConfig.current.lease_default_months} months from now" %>
+  <% if @lease.paused? %>
+    <%= button_to 'Resume', resume_lease_path(@lease) %>
+  <% else %>
+    <%= button_to 'Pause', pause_lease_path(@lease) %>
+  <% end %>
+  <% unless @lease.expired? %>
+    <%= button_to 'Expire now', expire_lease_path(@lease) %>
+  <% end %>
+  <details class="danger">
+    <summary>Delete…</summary>
+    <p>Deleting frees <%= @lease.ipv4 %> at once, even if a container is still using it.</p>
+    <%= button_to 'Delete lease', lease_path(@lease), method: :delete, class: 'danger' %>
+  </details>
+</div>

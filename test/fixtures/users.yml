@@ -1,0 +1,23 @@
+admin:
+  email: admin@example.test
+  username: ada
+  name: Ada Admin
+  oidc_sub: sub-admin
+  admin: true
+
+alice:
+  email: alice@example.test
+  username: alice
+  name: Alice
+  oidc_sub: sub-alice
+
+bob:
+  email: bob@example.test
+  username: bob
+  name: Bob
+  oidc_sub: sub-bob
+
+local:
+  username: admin
+  local: true
+  admin: true

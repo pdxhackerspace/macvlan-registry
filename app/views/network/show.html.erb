@@ -1,0 +1,38 @@
+<% content_for :title, 'Network' %>
+<h1>Network</h1>
+<dl class="details">
+  <dt>Subnet</dt><dd class="mono"><%= @pool.cidr %></dd>
+  <dt>Netmask</dt><dd class="mono"><%= @pool.netmask %></dd>
+  <dt>Gateway</dt><dd class="mono"><%= @pool.gateway || '—' %></dd>
+  <% if admin? %>
+    <dt>Pool</dt><dd class="mono"><%= @pool.range_start %> – <%= @pool.range_end %></dd>
+    <dt>Base MAC</dt><dd class="mono"><%= @pool.base_mac %></dd>
+  <% end %>
+</dl>
+
+<h2>Create the Docker network</h2>
+<pre class="mono">docker network create -d macvlan \
+  --subnet <%= @pool.cidr %><% if @pool.gateway %> \
+  --gateway <%= @pool.gateway %><% end %> \
+  -o parent=&lt;host interface&gt; &lt;network name&gt;</pre>
+
+<% if @usage %>
+  <h2>Usage</h2>
+  <dl class="details">
+    <dt>Addresses</dt><dd><%= @usage.size %></dd>
+    <dt>Free</dt><dd><%= @usage.free %></dd>
+    <dt>Active</dt><dd><%= @usage.active %></dd>
+    <dt>Paused</dt><dd><%= @usage.paused %></dd>
+    <dt>Expired</dt><dd><%= @usage.expired %> (<%= @usage.reclaimable %> past the <%= AppConfig.current.lease_reuse_grace_days %>-day grace and reusable)</dd>
+  </dl>
+  <% outside = @usage.outside_pool %>
+  <% if outside.any? %>
+    <h2>Outside the pool</h2>
+    <p class="muted">These leases were made before the MACVLAN_* settings changed. Their addresses are no longer in the pool.</p>
+    <ul>
+      <% outside.each do |lease| %>
+        <li><%= link_to "#{lease.name} (#{lease.ipv4})", lease %> — <%= lease.user.display_name %></li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

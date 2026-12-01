@@ -1,0 +1,23 @@
+<% content_for :title, 'Sign in' %>
+<section class="narrow">
+  <h1>Sign in</h1>
+
+  <% if @config.oidc? %>
+    <%= button_to 'Sign in with Authentik', '/auth/authentik', class: 'primary', data: { turbo: false } %>
+  <% end %>
+
+  <% if @config.local_admin? %>
+    <% if @config.oidc? %><p class="muted">or, with the local account:</p><% end %>
+    <%= form_with url: login_path, class: 'stack' do |f| %>
+      <%= f.label :username %>
+      <%= f.text_field :username, autocomplete: 'username', required: true %>
+      <%= f.label :password %>
+      <%= f.password_field :password, autocomplete: 'current-password', required: true %>
+      <%= f.submit 'Sign in', class: 'primary' %>
+    <% end %>
+  <% end %>
+
+  <% unless @config.oidc? || @config.local_admin? %>
+    <p>No sign-in method is configured. Set the OIDC_* or LOCAL_ADMIN_* variables; see docs/configuration.md.</p>
+  <% end %>
+</section>

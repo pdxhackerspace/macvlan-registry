@@ -1,0 +1,20 @@
+<% content_for :title, 'New API key' %>
+<section class="narrow">
+  <h1>New API key</h1>
+  <%= form_with model: @api_key, class: 'stack' do |f| %>
+    <% if @api_key.errors.any? %>
+      <div class="flash flash-alert"><%= @api_key.errors.full_messages.to_sentence %></div>
+    <% end %>
+    <%= f.label :name %>
+    <%= f.text_field :name, required: true, maxlength: 100, placeholder: 'e.g. memberzone' %>
+    <%= f.label :expires_at, 'Expires (optional)' %>
+    <%= f.date_field :expires_at %>
+    <label class="inline"><%= f.check_box :read_only %> Read-only (GET requests only)</label>
+    <% if admin? %>
+      <%= f.label :owner %>
+      <%= f.select :owner, @users.map { |u| [u.display_name, u.id] }, selected: current_user.id %>
+      <p class="muted">A key acts with its owner's role. A key for MemberZone must belong to an admin.</p>
+    <% end %>
+    <%= f.submit 'Create key', class: 'primary' %>
+  <% end %>
+</section>

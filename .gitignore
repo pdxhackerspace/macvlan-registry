@@ -1,0 +1,26 @@
+# Rails
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/tmp/pids/*
+!/tmp/pids/.keep
+/public/assets
+/coverage/
+/vendor/bundle
+/.bundle
+
+# Secrets: real configuration lives in .env, never in the repo
+.env
+.env.*
+!.env.example
+/config/master.key
+/config/credentials/*.key
+
+# macOS
+.DS_Store
+
+# Editors
+*~
+.vscode/
+.idea/

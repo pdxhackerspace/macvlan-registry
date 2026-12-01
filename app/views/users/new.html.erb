@@ -1,0 +1,17 @@
+<% content_for :title, 'Add user' %>
+<section class="narrow">
+  <h1>Add user</h1>
+  <p class="muted">So you can lease addresses for someone before they sign in. They are linked to their Authentik account by email at first sign-in.</p>
+  <%= form_with model: @user, class: 'stack' do |f| %>
+    <% if @user.errors.any? %>
+      <div class="flash flash-alert"><%= @user.errors.full_messages.to_sentence %></div>
+    <% end %>
+    <%= f.label :email %>
+    <%= f.email_field :email %>
+    <%= f.label :username %>
+    <%= f.text_field :username %>
+    <%= f.label :name %>
+    <%= f.text_field :name %>
+    <%= f.submit 'Add user', class: 'primary' %>
+  <% end %>
+</section>

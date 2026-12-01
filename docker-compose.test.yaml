@@ -1,0 +1,36 @@
+# Tests, as CI runs them: docker compose -f docker-compose.test.yaml run --rm test
+name: macvlan-registry-test
+
+services:
+  db:
+    image: postgres:19-trixie
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres  # not-a-secret: throwaway test database
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+
+  test:
+    build:
+      context: .
+      target: dev
+    command: sh -c "bundle check || bundle install; bin/rails db:test:prepare && bin/rails test"
+    environment:
+      RAILS_ENV: test
+      DB_HOST: db
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres  # not-a-secret
+    volumes:
+      - .:/rails
+      - bundle:/usr/local/bundle
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  bundle:

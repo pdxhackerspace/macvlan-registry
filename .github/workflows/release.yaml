@@ -1,0 +1,40 @@
+name: release
+
+# Cuts a release from main. The newest v* tag is the version; there is no
+# version file. Run it from Actions -> release -> Run workflow, or:
+#   gh workflow run release.yaml -f bump=minor
+#   gh workflow run release.yaml -f bump=patch -f dry_run=true
+# It builds the production image with APP_VERSION baked in, pushes
+# ghcr.io/pdxhackerspace/macvlan-registry:{latest,X.Y.Z,X}, tags the commit
+# and opens a GitHub Release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Semver bump'
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+        required: true
+      sha:
+        description: 'Commit on main to release (default: its tip)'
+        type: string
+        required: false
+      dry_run:
+        description: 'Only show the version that would be released'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    uses: pdxhackerspace/ci-workflows/.github/workflows/release.yml@v1
+    with:
+      bump: ${{ inputs.bump }}
+      sha: ${{ inputs.sha }}
+      dry_run: ${{ inputs.dry_run }}
+      image-name: ${{ github.repository_owner }}/macvlan-registry

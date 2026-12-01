@@ -1,0 +1,78 @@
+#!/bin/sh
+# MemberZone credential provider for macvlan-registry.
+#
+# MemberZone runs this as `macvlan-registry ACTION`, with the protocol's JSON
+# on stdin, and reads the answer from stdout. Protocol:
+# https://github.com/pdxhackerspace/member-zone/blob/main/docs/credentials.md
+#
+# Every action except `describe` is passed straight through to the registry's
+# /api/v1/member_zone/ACTION endpoint, which speaks the same JSON, so this
+# script needs nothing but sh and curl.
+#
+# Provider environment (set in MemberZone, stored encrypted there):
+#   MACVLAN_REGISTRY_URL      e.g. https://macvlan.example.org
+#   MACVLAN_REGISTRY_API_KEY  an API key belonging to a registry admin
+#   MACVLAN_REGISTRY_TIMEOUT  optional, seconds per request (default 20;
+#                             MemberZone allows 15 for health, 30 otherwise)
+#
+# Exit codes: 0 success, 1 failure, 2 not configured, 64 unknown action.
+
+set -u
+
+action="${1:-}"
+
+describe() {
+  cat <<'JSON'
+{"protocol":1,"name":"MACVLAN address","description":"An IPv4 address and MAC address for a Docker MACVLAN container. Expires after six months unless renewed in the registry.","fields":[{"key":"ipv4_address","label":"IPv4 address","secret":false},{"key":"mac_address","label":"MAC address","secret":false},{"key":"network","label":"Network","secret":false}],"actions":["issue","revoke","health","pause","resume"]}
+JSON
+}
+
+case "$action" in
+  describe)
+    describe
+    exit 0
+    ;;
+  health | issue | revoke | pause | resume) ;;
+  *)
+    echo "unknown action: ${action:-<none>}" >&2
+    exit 64
+    ;;
+esac
+
+if [ -z "${MACVLAN_REGISTRY_URL:-}" ] || [ -z "${MACVLAN_REGISTRY_API_KEY:-}" ]; then
+  echo "MACVLAN_REGISTRY_URL and MACVLAN_REGISTRY_API_KEY must be set" >&2
+  exit 2
+fi
+
+command -v curl >/dev/null 2>&1 || {
+  echo "curl is not installed" >&2
+  exit 1
+}
+
+# The key goes to curl in a private file, never on its command line, where
+# any user on the host could read it from the process list.
+umask 077
+headers="$(mktemp)" || exit 1
+trap 'rm -f "$headers"' EXIT HUP INT TERM
+printf 'Authorization: Bearer %s\n' "$MACVLAN_REGISTRY_API_KEY" >"$headers"
+
+# health has no input; the others pass MemberZone's JSON through.
+if [ "$action" = health ]; then
+  input='{}'
+else
+  input="$(cat)"
+fi
+
+url="${MACVLAN_REGISTRY_URL%/}/api/v1/member_zone/$action"
+response="$(printf '%s' "$input" | curl --silent --show-error --fail-with-body \
+  --max-time "${MACVLAN_REGISTRY_TIMEOUT:-20}" \
+  --header "@$headers" --header 'Content-Type: application/json' --header 'Accept: application/json' \
+  --data-binary @- "$url")"
+status=$?
+
+if [ "$status" -ne 0 ]; then
+  echo "macvlan-registry $action failed (curl exit $status): $response" >&2
+  exit 1
+fi
+
+printf '%s\n' "$response"

@@ -1,0 +1,26 @@
+<%= form_with model: @lease, class: 'stack' do |f| %>
+  <% if @lease.errors.any? %>
+    <div class="flash flash-alert"><%= @lease.errors.full_messages.to_sentence %></div>
+  <% end %>
+
+  <%= f.label :name %>
+  <%= f.text_field :name, required: true, maxlength: 100 %>
+  <%= f.label :hostname %>
+  <%= f.text_field :hostname, maxlength: 253 %>
+  <%= f.label :note %>
+  <%= f.text_area :note, rows: 3, maxlength: 2000 %>
+
+  <% if admin? && @lease.new_record? %>
+    <fieldset>
+      <legend>Admin options</legend>
+      <%= f.label :owner %>
+      <%= f.select :owner, @users.map { |u| [u.display_name, u.id] }, selected: params.dig(:lease, :owner) || current_user.id %>
+      <%= f.label :ipv4_address, 'IPv4 address (blank for the next free one)' %>
+      <%= f.text_field :ipv4_address, value: params.dig(:lease, :ipv4_address), placeholder: AppConfig.current.pool.range_start.to_s %>
+      <%= f.label :months, 'Lifetime in months' %>
+      <%= f.number_field :months, value: params.dig(:lease, :months), min: 1, max: 120, placeholder: AppConfig.current.lease_default_months %>
+    </fieldset>
+  <% end %>
+
+  <%= f.submit @lease.new_record? ? 'Lease an address' : 'Save', class: 'primary' %>
+<% end %>

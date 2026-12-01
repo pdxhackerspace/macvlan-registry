@@ -1,0 +1,26 @@
+# Lint, as CI runs it:
+#   docker compose -f docker-compose.lint.yaml run --rm lint
+#     (RuboCop, Brakeman, bundler-audit, ShellCheck, .env.example)
+#   docker compose -f docker-compose.lint.yaml run --rm secrets  # gitleaks over the whole git history
+name: macvlan-registry-lint
+
+services:
+  lint:
+    build:
+      context: .
+      target: dev
+    command: sh -c "bundle check || bundle install; bin/lint"
+    environment:
+      RAILS_ENV: test
+    volumes:
+      - .:/rails
+      - bundle:/usr/local/bundle
+
+  secrets:
+    image: ghcr.io/gitleaks/gitleaks:v8.30.1
+    command: ["git", "--redact", "--verbose", "/repo"]
+    volumes:
+      - .:/repo:ro
+
+volumes:
+  bundle:

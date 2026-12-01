@@ -1,0 +1,103 @@
+name: ci
+
+# One required check, `ci` (the name the pdxhackerspace/ci-workflows rulesets
+# require), summarizing every job below. Never add paths/paths-ignore here: a
+# workflow that does not run leaves the required check pending forever.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rails:
+    name: Rails
+    uses: pdxhackerspace/ci-workflows/.github/workflows/rails-ci.yml@v1
+    with:
+      node-version: ''
+      postgres: true
+      postgres-image: 'postgres:19-trixie'
+      database-name: macvlan_registry_test
+      apt-packages: shellcheck
+      lint-command: bin/lint
+      test-command: bin/rails test
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # gitleaks scans the whole history
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
+      # RuboCop and the Ruby checks run in the Rails job, with the bundle.
+      - run: pipx run pre-commit==4.7.0 run --all-files --show-diff-on-failure --color=always
+        env:
+          SKIP: rubocop,env-example,env-secrets
+      # pre-commit's gitleaks hook only sees staged changes; scan every commit.
+      - name: Scan git history for secrets
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --verbose
+
+  image:
+    name: Production image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: production
+          load: true
+          tags: macvlan-registry:ci
+          build-args: APP_VERSION=ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Boot the image and check /up
+        run: |
+          set -eu
+          docker network create ci
+          docker run -d --name db --network ci -e POSTGRES_PASSWORD=ci postgres:19-trixie
+          for _ in $(seq 30); do docker exec db pg_isready -U postgres && break; sleep 2; done
+          env_args="-e DB_HOST=db -e DB_USERNAME=postgres -e DB_PASSWORD=ci -e SECRET_KEY_BASE=ci-only
+            -e MACVLAN_SUBNET=10.0.0.0/24 -e MACVLAN_BASE_MAC=02:00:00:00:00:00"
+          # shellcheck disable=SC2086
+          docker run --rm --network ci $env_args macvlan-registry:ci bin/rails db:prepare
+          # shellcheck disable=SC2086
+          docker run -d --name app --network ci --read-only --tmpfs /rails/tmp:uid=1000,gid=1000 \
+            --tmpfs /tmp:mode=1777 --cap-drop ALL \
+            --security-opt no-new-privileges $env_args -p 3000:3000 macvlan-registry:ci
+          for _ in $(seq 30); do curl -fsS http://localhost:3000/up && exit 0; sleep 2; done
+          docker logs app
+          exit 1
+
+  ci:
+    name: ci
+    if: always()
+    needs: [rails, lint, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every job passed
+        run: |
+          [ "${{ needs.rails.result }}" = success ] && [ "${{ needs.lint.result }}" = success ] \
+            && [ "${{ needs.image.result }}" = success ]

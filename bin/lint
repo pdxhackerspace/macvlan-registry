@@ -1,0 +1,18 @@
+#!/bin/sh
+# Every check CI's lint step runs. In Docker, with nothing installed:
+#   docker compose -f docker-compose.lint.yaml run --rm lint
+set -e
+cd "$(dirname "$0")/.."
+
+echo '== RuboCop'
+bundle exec rubocop
+echo '== Brakeman'
+bundle exec brakeman --quiet --no-pager --no-summary
+echo '== bundler-audit'
+bundle exec bundle-audit check --update
+echo '== .env.example'
+bundle exec ruby scripts/check-env-example.rb
+if command -v shellcheck >/dev/null 2>&1; then
+  echo '== ShellCheck'
+  shellcheck scripts/member-zone/macvlan-registry bin/docker-entrypoint bin/lint
+fi

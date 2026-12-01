@@ -1,0 +1,4 @@
+ignored:
+  # Debian package pins break whenever the archive moves to a point release.
+  # The base image tag pins the distribution; Renovate keeps it current.
+  - DL3008

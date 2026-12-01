@@ -1,0 +1,10 @@
+# gitleaks: the default rules, minus the dummy values in .env.example and the
+# throwaway test settings. To accept a finding that isn't a secret, add its
+# fingerprint to .gitleaksignore. A real secret must be rotated instead.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Dummy configuration values"
+paths = ['''(^|/)\.env\.example$''', '''^config/environments/test\.rb$''']
