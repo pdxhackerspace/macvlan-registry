@@ -21,3 +21,6 @@ tags; each GitHub Release lists the changes it shipped.
 - JSON API for leases, API keys, users and the network, with read-only keys.
 - MemberZone credential provider script and `/api/v1/member_zone/*` endpoints.
 - Docker image, compose files for development, tests, lint and production.
+- Agent skills: `skills/macvlan-registry-api` (using the API) and
+  `skills/macvlan-registry-member-zone` (installing and troubleshooting the
+  MemberZone script).

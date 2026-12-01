@@ -29,6 +29,7 @@ manager issue addresses to members.
 | `app/controllers/`, `app/views/` | The web UI: plain server-rendered HTML, no JavaScript |
 | `app/controllers/api/v1/` | The JSON API |
 | `scripts/member-zone/macvlan-registry` | MemberZone credential provider (sh + curl) |
+| `skills/` | [Agent Skills](https://agentskills.io) for AI assistants: using the API, and setting up the MemberZone script |
 
 ## Technical details
 
