@@ -63,11 +63,13 @@ request returns the same lease (`200`) instead of making another.
 | List leases | `api "$URL/leases"`; filter with `?state=active`, `paused` or `expired`; admins also `?owner=alice` |
 | One lease | `api "$URL/leases/7"` |
 | Rename or annotate | `api -X PATCH "$URL/leases/7" -d '{"note": "rack 2"}'` (`name`, `hostname`, `note`) |
+| Choose a MAC | On create or `PATCH`: `-d '{"mac_address": "02:42:aa:bb:cc:dd"}'` (unicast, locally administered); `null` resets it to the address's default |
 | Renew for another six months | `api -X POST "$URL/leases/7/renew"` (admins: `-d '{"months": 12}'`) |
 | Pause / resume | `api -X POST "$URL/leases/7/pause"`, `.../resume` |
 | Expire now | `api -X POST "$URL/leases/7/expire"` |
 | Delete | `api -X DELETE "$URL/leases/7"` |
 | Network settings | `api "$URL/network"` (subnet, netmask, gateway; admins also usage) |
+| Admin: move a lease to another address | `api -X PATCH "$URL/leases/7" -d '{"ipv4_address": "192.168.50.160"}'` |
 | Admin: lease a chosen address for someone | `api -X POST "$URL/leases" -d '{"name": "nas", "owner": "bob@example.org", "ipv4_address": "192.168.50.150"}'` |
 
 **Expire versus delete.** Expiring keeps the address reserved for a grace
@@ -105,5 +107,6 @@ Errors are `{"error": {"code", "message", "details"}}`.
 | `404 not_found` | No such record, or it belongs to someone else |
 | `409 pool_exhausted` | No free addresses. Ask an admin; expired leases free up after the grace period |
 | `409 quota_exceeded` | The user has the most leases allowed. Expire or delete one |
-| `409 address_unavailable` | The requested address is taken or outside the pool |
+| `409 address_unavailable` | The requested address or MAC is taken, or the address is outside the pool |
+| `409 invalid_address` | The MAC is malformed, multicast or not locally administered (first octet x2, x6, xa or xe) |
 | `422 invalid` | Validation failed; `details` names the fields |

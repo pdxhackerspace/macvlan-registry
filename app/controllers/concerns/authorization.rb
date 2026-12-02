@@ -56,11 +56,23 @@ module Authorization
     raise ActionController::BadRequest, 'months must be a whole number from 1 to 120'
   end
 
+  # Changes a lease's details, and its address (admins) or MAC (anyone who can
+  # see it). mac_address: as Leases::Allocator.reassign takes it.
+  def reassign_lease(lease, params, mac_address:)
+    Leases::Allocator.reassign(
+      lease,
+      ipv4_address: admin_option(params, :ipv4_address),
+      mac_address: mac_address,
+      attributes: params.slice(:name, :hostname, :note).to_h.symbolize_keys
+    )
+  end
+
   def allocate_lease(params, api_key: nil)
     Leases::Allocator.call(
       owner: owner_for(params[:owner]),
       attributes: params.slice(:name, :hostname, :note, :request_id).to_h.symbolize_keys.merge(api_key: api_key),
       requested_address: admin_option(params, :ipv4_address),
+      requested_mac: params[:mac_address],
       months: months_option(params),
       enforce_quota: !admin?
     )

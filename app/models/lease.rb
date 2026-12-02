@@ -22,6 +22,7 @@ class Lease < ApplicationRecord
   validates :ipv4_address, :mac_address, :expires_at, presence: true
   validates :ipv4_address, :mac_address, uniqueness: true
   validates :request_id, uniqueness: true, length: { maximum: 100 }, allow_nil: true
+  validate :mac_address_usable, if: :mac_address_changed?
 
   scope :expired, -> { where(expires_at: ..Time.current) }
   scope :unexpired, -> { where('leases.expires_at > ?', Time.current) }
@@ -51,6 +52,16 @@ class Lease < ApplicationRecord
   # made before MACVLAN_* settings changed may not be.
   def in_pool? = AppConfig.current.pool.allocatable?(ipv4_address.to_s)
 
+  # The MAC that goes with the address in the pool as configured now (base MAC
+  # plus the address's index), or nil if the address is not in the pool.
+  def default_mac
+    pool = AppConfig.current.pool
+    pool.mac_for(pool.index_of(ipv4)).to_s if pool.allocatable?(ipv4)
+  end
+
+  # Whether someone chose this MAC rather than taking the address's default.
+  def custom_mac? = default_mac.present? && mac != default_mac
+
   def pause!
     update!(paused_at: Time.current) unless paused?
   end
@@ -69,4 +80,14 @@ class Lease < ApplicationRecord
 
   def ipv4 = ipv4_address.to_s
   def mac = mac_address.to_s
+
+  private
+
+  # Unicast and locally administered, like the base MAC. Leases::Allocator
+  # checks this first; this is the backstop.
+  def mac_address_usable
+    MacAddress.parse(mac_address_before_type_cast)
+  rescue AddressPool::Error => e
+    errors.add(:mac_address, e.message.delete_prefix('MAC address '))
+  end
 end
