@@ -24,6 +24,9 @@ tags; each GitHub Release lists the changes it shipped.
 - Agent skills: `skills/macvlan-registry-api` (using the API) and
   `skills/macvlan-registry-member-zone` (installing and troubleshooting the
   MemberZone script).
+- The production image's entrypoint runs `bin/rails db:prepare` on every
+  container start, so migrations apply automatically (`SKIP_DB_PREPARE=1`
+  turns it off). The separate `migrate` compose service is gone.
 - Choose a lease's MAC address when creating or editing it, in the web UI and
   the API (`mac_address`). Left blank, it is the MAC that goes with the
   address, shown as the default.
