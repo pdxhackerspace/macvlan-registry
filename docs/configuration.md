@@ -77,3 +77,4 @@ scopes `openid email profile`) with redirect URI
 | `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD` | `localhost`, `5432`, `postgres`, none | Connection, when not using the compose files' values. |
 | `DB_NAME` | `macvlan_registry_<environment>` | |
 | `DATABASE_URL` | none | One URL instead of the `DB_` settings; overrides them. |
+| `SKIP_DB_PREPARE` | `0` | `1` stops the production image's entrypoint from running `bin/rails db:prepare` (create the database, apply pending migrations) on start. |
