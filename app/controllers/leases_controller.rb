@@ -12,6 +12,7 @@ class LeasesController < ApplicationController
 
   def new
     @lease = Lease.new
+    @preview = Leases::Allocator.preview
     @users = User.ordered if admin?
   end
 
@@ -22,17 +23,22 @@ class LeasesController < ApplicationController
     redirect_to lease, notice: "Leased #{lease.ipv4} / #{lease.mac}."
   rescue ActiveRecord::RecordInvalid => e
     @lease = e.record
+    @preview = Leases::Allocator.preview
     @users = User.ordered if admin?
     flash.now[:alert] = e.record.errors.full_messages.to_sentence
     render :new, status: :unprocessable_content
   end
 
+  # A blank MAC field means the MAC that goes with the address.
   def update
-    if @lease.update(lease_params.slice(:name, :hostname, :note))
-      redirect_to @lease, notice: 'Saved.'
-    else
-      render :edit, status: :unprocessable_content
-    end
+    reassign_lease(@lease, lease_params, mac_address: lease_params[:mac_address].presence ||
+                                                      Leases::Allocator::DEFAULT_MAC)
+    redirect_to @lease, notice: 'Saved.'
+  rescue ActiveRecord::RecordInvalid
+    render :edit, status: :unprocessable_content
+  rescue Leases::Allocator::Error => e
+    flash.now[:alert] = e.message
+    render :edit, status: :unprocessable_content
   end
 
   def destroy
@@ -68,6 +74,6 @@ class LeasesController < ApplicationController
   end
 
   def lease_params
-    params.expect(lease: %i[name hostname note owner ipv4_address months])
+    params.expect(lease: %i[name hostname note owner ipv4_address mac_address months])
   end
 end
