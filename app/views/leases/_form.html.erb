@@ -10,15 +10,33 @@
   <%= f.label :note %>
   <%= f.text_area :note, rows: 3, maxlength: 2000 %>
 
-  <% if admin? && @lease.new_record? %>
+  <%# Blank means the MAC that goes with the address: base MAC plus the address's place in the pool. %>
+  <% pool = AppConfig.current.pool %>
+  <% default_mac = @lease.new_record? ? @preview&.dig(:mac_address) : (@lease.default_mac || @lease.mac) %>
+  <%= f.label :mac_address, 'MAC address' %>
+  <%= f.text_field :mac_address, class: 'mono', maxlength: 17,
+                                 value: params.dig(:lease, :mac_address) || (@lease.mac if @lease.custom_mac?),
+                                 placeholder: default_mac || pool.base_mac.to_s %>
+  <p class="muted">
+    Blank for the one that goes with the address<% if default_mac %>, <span class="mono"><%= default_mac %></span><% end %>:
+    base MAC <span class="mono"><%= pool.base_mac %></span> plus the address's place in the pool. A MAC you choose
+    must be unicast and locally administered, and stays put if the address changes.
+  </p>
+
+  <% if admin? %>
     <fieldset>
       <legend>Admin options</legend>
-      <%= f.label :owner %>
-      <%= f.select :owner, @users.map { |u| [u.display_name, u.id] }, selected: params.dig(:lease, :owner) || current_user.id %>
-      <%= f.label :ipv4_address, 'IPv4 address (blank for the next free one)' %>
-      <%= f.text_field :ipv4_address, value: params.dig(:lease, :ipv4_address), placeholder: AppConfig.current.pool.range_start.to_s %>
-      <%= f.label :months, 'Lifetime in months' %>
-      <%= f.number_field :months, value: params.dig(:lease, :months), min: 1, max: 120, placeholder: AppConfig.current.lease_default_months %>
+      <% if @lease.new_record? %>
+        <%= f.label :owner %>
+        <%= f.select :owner, @users.map { |u| [u.display_name, u.id] }, selected: params.dig(:lease, :owner) || current_user.id %>
+        <%= f.label :ipv4_address, 'IPv4 address (blank for the next free one)' %>
+        <%= f.text_field :ipv4_address, value: params.dig(:lease, :ipv4_address), placeholder: @preview&.dig(:ipv4_address) || pool.range_start.to_s %>
+        <%= f.label :months, 'Lifetime in months' %>
+        <%= f.number_field :months, value: params.dig(:lease, :months), min: 1, max: 120, placeholder: AppConfig.current.lease_default_months %>
+      <% else %>
+        <%= f.label :ipv4_address, "IPv4 address (in #{pool.range_start}–#{pool.range_end})" %>
+        <%= f.text_field :ipv4_address, value: params.dig(:lease, :ipv4_address) || @lease.ipv4, required: true, class: 'mono' %>
+      <% end %>
     </fieldset>
   <% end %>
 
