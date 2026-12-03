@@ -24,8 +24,8 @@
       <% @leases.each do |lease| %>
         <tr>
           <td><%= link_to lease.name, lease %><% if lease.hostname %><div class="muted"><%= lease.hostname %></div><% end %></td>
-          <td class="mono"><%= lease.ipv4 %></td>
-          <td class="mono"><%= lease.mac %></td>
+          <td><%= copyable lease.ipv4 %></td>
+          <td><%= copyable lease.mac %></td>
           <% if admin? %><td><%= link_to lease.user.display_name, user_path(lease.user) %></td><% end %>
           <td><%= render 'state', lease: lease %></td>
           <td><time datetime="<%= lease.expires_at.iso8601 %>"><%= lease.expires_at.to_date %></time></td>

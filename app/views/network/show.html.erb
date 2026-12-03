@@ -3,10 +3,10 @@
 <dl class="details">
   <dt>Subnet</dt><dd class="mono"><%= @pool.cidr %></dd>
   <dt>Netmask</dt><dd class="mono"><%= @pool.netmask %></dd>
-  <dt>Gateway</dt><dd class="mono"><%= @pool.gateway || '—' %></dd>
+  <dt>Gateway</dt><dd><%= @pool.gateway ? copyable(@pool.gateway) : '—' %></dd>
   <% if admin? %>
     <dt>Pool</dt><dd class="mono"><%= @pool.range_start %> – <%= @pool.range_end %></dd>
-    <dt>Base MAC</dt><dd class="mono"><%= @pool.base_mac %></dd>
+    <dt>Base MAC</dt><dd><%= copyable @pool.base_mac %></dd>
   <% end %>
 </dl>
 

@@ -16,8 +16,9 @@
 - `app/services/users/from_oidc.rb`: OIDC claims to a User.
 - `app/services/member_zone/issue.rb`: MemberZone `issue`.
 - `app/controllers/concerns/authorization.rb`: who sees what; shared by UI and API.
-- `app/controllers/*`: web UI (server-rendered, no JavaScript). `app/controllers/api/v1/*`: JSON API.
+- `app/controllers/*`: web UI (server-rendered). `app/controllers/api/v1/*`: JSON API.
 - `app/serializers/*`: API JSON shapes.
+- `app/assets/javascripts/copy.js`: the only JavaScript; copy buttons from `ApplicationHelper#copyable`.
 - `scripts/member-zone/macvlan-registry`: sh + curl credential program for MemberZone.
 - `scripts/check-env-*.rb`: pre-commit checks for `.env.example` and leaked secrets.
 - `test/`: Minitest; `lib/`, `models/`, `services/`, `integration/` (UI, `api/`, the script against a live server).

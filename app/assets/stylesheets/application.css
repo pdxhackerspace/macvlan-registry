@@ -24,6 +24,9 @@ h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
 .muted { color: var(--muted); }
 .mono, code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
 pre { background: var(--panel); border: 1px solid var(--line); padding: .75rem; overflow-x: auto; white-space: pre-wrap; }
+.copyable { display: inline-flex; gap: .5rem; align-items: baseline; }
+button.copy { font-size: 11px; padding: 0 .4rem; color: var(--muted); min-width: 3.6rem; }
+button.copy:hover, button.copy:focus-visible { color: var(--fg); border-color: var(--muted); }
 .token { font-size: 15px; user-select: all; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }

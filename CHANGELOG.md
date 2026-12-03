@@ -32,6 +32,7 @@ tags; each GitHub Release lists the changes it shipped.
   address, shown as the default.
 - Admins can move a lease to another address when editing it (`ipv4_address`
   on `PATCH /api/v1/leases/:id`). A default MAC follows the address.
+- Copy buttons beside IPv4 and MAC addresses in the web UI.
 
 ### Changed
 
