@@ -24,3 +24,4 @@ tags; each GitHub Release lists the changes it shipped.
 - Agent skills: `skills/macvlan-registry-api` (using the API) and
   `skills/macvlan-registry-member-zone` (installing and troubleshooting the
   MemberZone script).
+- Copy buttons beside IPv4 and MAC addresses in the web UI.

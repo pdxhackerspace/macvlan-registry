@@ -7,9 +7,20 @@ class LeasesUiTest < ActionDispatch::IntegrationTest
 
     assert_select 'td', text: 'alice-box'
     assert_select 'td', text: 'bob-box', count: 0
+    assert_select 'td button[data-copy=?]', leases(:alice_box).ipv4
+    assert_select 'td button[data-copy=?]', leases(:alice_box).mac
     get lease_path(leases(:bob_box))
 
     assert_response :not_found
+  end
+
+  test 'the copy script is the only script, and the policy allows only it' do
+    sign_in_as users(:alice)
+    get leases_path
+
+    assert_select 'script[src*=copy][defer]', count: 1
+    assert_select 'script', count: 1
+    assert_includes response.headers['Content-Security-Policy'], "script-src 'self'"
   end
 
   test 'an admin sees everyone, and can filter' do
@@ -37,7 +48,9 @@ class LeasesUiTest < ActionDispatch::IntegrationTest
     assert_equal users(:alice), lease.user
     follow_redirect!
 
-    assert_select 'dd', text: lease.mac
+    assert_select 'dd .copyable-value', text: lease.mac
+    assert_select 'dd button[data-copy=?][hidden]', lease.mac, text: 'Copy'
+    assert_select 'dd button[data-copy=?]', lease.ipv4
   end
 
   test 'a user cannot use the admin options' do
