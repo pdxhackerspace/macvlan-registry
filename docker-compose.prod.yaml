@@ -1,7 +1,7 @@
 # Production, from the released image.
 #   cp .env.example .env   # then fill it in
-#   docker compose -f docker-compose.prod.yaml run --rm migrate
 #   docker compose -f docker-compose.prod.yaml up -d
+# The app container applies pending migrations each time it starts.
 name: macvlan-registry
 
 x-app: &app
@@ -53,12 +53,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
-
-  migrate:
-    <<: *app
-    command: ["bin/rails", "db:prepare"]
-    restart: "no"
-    profiles: [tools]
 
 volumes:
   db-data:

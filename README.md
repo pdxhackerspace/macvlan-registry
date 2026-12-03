@@ -62,12 +62,13 @@ The image is `ghcr.io/pdxhackerspace/macvlan-registry`. Download
 ```bash
 cp .env.example .env    # set MACVLAN_*, SECRET_KEY_BASE, POSTGRES_PASSWORD, sign-in
 docker compose -f docker-compose.prod.yaml run --rm app bin/rails local_admin:hash   # optional local account
-docker compose -f docker-compose.prod.yaml run --rm migrate
 docker compose -f docker-compose.prod.yaml up -d
 ```
 
 It listens on port 3000; put it behind your TLS reverse proxy and set
-`APP_URL` to the public `https://` URL. Run `migrate` again after each upgrade.
+`APP_URL` to the public `https://` URL. The container creates the database and
+applies any pending migrations each time it starts, so upgrading is just pulling
+the new image and running `up -d` again (set `SKIP_DB_PREPARE=1` to skip this).
 The container runs read-only, as a non-root user, with every capability
 dropped. `GET /up` is the health check.
 
@@ -77,7 +78,6 @@ Everything runs in Docker; nothing else needs installing.
 
 ```bash
 cp .env.example .env              # MACVLAN_* and a LOCAL_ADMIN_* account are enough
-docker compose run --rm app bin/rails db:prepare
 docker compose up                 # http://localhost:3000
 ```
 

@@ -143,12 +143,14 @@ class LeasesApiTest < ActionDispatch::IntegrationTest
 
   test 'updates, then deletes' do
     lease = leases(:alice_box)
-    patch api_v1_lease_path(lease), params: { note: 'rack 2', ipv4_address: '10.20.0.19' },
-                                    headers: api_headers(@alice_key), as: :json
+    patch api_v1_lease_path(lease), params: { note: 'rack 2' }, headers: api_headers(@alice_key), as: :json
 
     assert_response :success
     assert_equal 'rack 2', lease.reload.note
-    assert_equal '10.20.0.10', lease.ipv4
+    patch api_v1_lease_path(lease), params: { ipv4_address: '10.20.0.19' }, headers: api_headers(@alice_key), as: :json
+
+    assert_response :forbidden
+    assert_equal '10.20.0.10', lease.reload.ipv4
     delete api_v1_lease_path(lease), headers: api_headers(@alice_key)
 
     assert_response :no_content
@@ -186,5 +188,33 @@ class LeasesApiTest < ActionDispatch::IntegrationTest
 
     assert_response :forbidden
     assert_equal 'read_only', json.dig('error', 'code')
+  end
+
+  test 'chooses, keeps and resets a MAC' do
+    post api_v1_leases_path, params: { name: 'cam', mac_address: '02:42:aa:bb:cc:dd' },
+                             headers: api_headers(@alice_key), as: :json
+
+    assert_response :created
+    assert_equal '02:42:aa:bb:cc:dd', json.dig('lease', 'mac_address')
+    lease = Lease.find(json.dig('lease', 'id'))
+    patch api_v1_lease_path(lease), params: { note: 'x' }, headers: api_headers(@alice_key), as: :json
+
+    assert_equal '02:42:aa:bb:cc:dd', json.dig('lease', 'mac_address')
+    patch api_v1_lease_path(lease), params: { mac_address: nil }, headers: api_headers(@alice_key), as: :json
+
+    assert_equal lease.reload.default_mac, json.dig('lease', 'mac_address')
+    patch api_v1_lease_path(lease), params: { mac_address: 'bogus' }, headers: api_headers(@alice_key), as: :json
+
+    assert_response :conflict
+    assert_equal 'invalid_address', json.dig('error', 'code')
+  end
+
+  test 'admins move a lease' do
+    patch api_v1_lease_path(leases(:bob_box)), params: { ipv4_address: '10.20.0.19' }, headers: api_headers(@admin_key),
+                                               as: :json
+
+    assert_response :success
+    assert_equal '10.20.0.19', json.dig('lease', 'ipv4_address')
+    assert_equal '02:42:0a:14:00:09', json.dig('lease', 'mac_address')
   end
 end

@@ -24,4 +24,17 @@ tags; each GitHub Release lists the changes it shipped.
 - Agent skills: `skills/macvlan-registry-api` (using the API) and
   `skills/macvlan-registry-member-zone` (installing and troubleshooting the
   MemberZone script).
+- The production image's entrypoint runs `bin/rails db:prepare` on every
+  container start, so migrations apply automatically (`SKIP_DB_PREPARE=1`
+  turns it off). The separate `migrate` compose service is gone.
+- Choose a lease's MAC address when creating or editing it, in the web UI and
+  the API (`mac_address`). Left blank, it is the MAC that goes with the
+  address, shown as the default.
+- Admins can move a lease to another address when editing it (`ipv4_address`
+  on `PATCH /api/v1/leases/:id`). A default MAC follows the address.
 - Copy buttons beside IPv4 and MAC addresses in the web UI.
+
+### Changed
+
+- Non-admins who send `ipv4_address` when updating a lease are refused rather
+  than ignored, as on create.

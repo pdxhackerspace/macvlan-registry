@@ -1,10 +1,17 @@
 #!/bin/sh
-# Runs before the production command. Migrations are not run here: they are
-# applied by the explicit `migrate` service (see docker-compose.prod.yaml).
+# Runs before every command in the production image.
 set -e
 
-# Jemalloc is not installed; nothing to preload. Remove a stale pid from a
-# container that was killed rather than stopped.
+# Remove a stale pid from a container that was killed rather than stopped.
 rm -f /rails/tmp/pids/server.pid
+
+# Bring the database up to date on every start: db:prepare creates the
+# database if it is missing, then runs any pending migrations. If it fails
+# (database unreachable, a migration errors) the container exits rather than
+# serving against an old schema, and the restart policy tries again.
+# Set SKIP_DB_PREPARE=1 to start without touching the database.
+if [ "${SKIP_DB_PREPARE:-0}" != "1" ]; then
+  /rails/bin/rails db:prepare
+fi
 
 exec "$@"

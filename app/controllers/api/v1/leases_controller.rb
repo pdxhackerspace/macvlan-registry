@@ -25,8 +25,11 @@ module Api
         render json: { lease: LeaseSerializer.call(lease) }, status: :created
       end
 
+      # mac_address absent keeps the MAC (it follows the address if it was the
+      # default); empty or null resets it to the default for the address.
       def update
-        @lease.update!(params.permit(:name, :hostname, :note))
+        mac = params.key?(:mac_address) ? params[:mac_address].presence || Leases::Allocator::DEFAULT_MAC : nil
+        reassign_lease(@lease, params.permit(:name, :hostname, :note, :ipv4_address), mac_address: mac)
         render json: { lease: LeaseSerializer.call(@lease) }
       end
 
@@ -56,7 +59,7 @@ module Api
       end
 
       def create_params
-        params.permit(:name, :hostname, :note, :request_id, :owner, :ipv4_address, :months)
+        params.permit(:name, :hostname, :note, :request_id, :owner, :ipv4_address, :mac_address, :months)
       end
 
       def existing_for_request_id

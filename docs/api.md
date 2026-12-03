@@ -19,12 +19,13 @@ Errors look like `{"error": {"code": "...", "message": "...", "details": {...}}}
 | 401 | `unauthorized` | Missing, wrong, revoked or expired key |
 | 403 | `forbidden`, `read_only` | Not allowed for this key's owner, or a write with a read-only key |
 | 404 | `not_found` | Doesn't exist, or belongs to someone else (non-admins) |
-| 409 | `pool_exhausted`, `address_unavailable`, `quota_exceeded`, `conflict` | Can't allocate |
+| 409 | `pool_exhausted`, `address_unavailable`, `invalid_address` (unusable MAC), `quota_exceeded`, `conflict` | Can't allocate |
 | 422 | `invalid` | Validation failed; `details` has the fields |
 
 ## Leases
 
-A lease is one IPv4 address plus its MAC address.
+A lease is one IPv4 address plus its MAC address. The MAC is the base MAC plus
+the address's index in the pool unless one was chosen.
 
 ```json
 {
@@ -45,8 +46,8 @@ date passes is `expired`. Pausing does not stop the clock.
 |---|---|
 | `GET /leases` | List. `?state=active\|paused\|expired`; admins also `?owner=<id, email or username>` |
 | `GET /leases/:id` | One lease |
-| `POST /leases` | Create. Body: `name` (required), `hostname`, `note`, `request_id`. Admins also: `owner`, `ipv4_address` (a specific free address), `months` (1–120). `201`, or `200` with the existing lease if `request_id` was used before |
-| `PATCH /leases/:id` | Change `name`, `hostname`, `note` |
+| `POST /leases` | Create. Body: `name` (required), `hostname`, `note`, `request_id`, `mac_address` (a unicast, locally administered MAC; default: base MAC + the address's index). Admins also: `owner`, `ipv4_address` (a specific free address), `months` (1–120). `201`, or `200` with the existing lease if `request_id` was used before |
+| `PATCH /leases/:id` | Change `name`, `hostname`, `note`, `mac_address` (`null` or `""` resets it to the address's default). Admins also `ipv4_address` (another free pool address); a default MAC follows the address, a chosen one stays |
 | `DELETE /leases/:id` | Delete. The address is free again at once. `204` |
 | `POST /leases/:id/pause` | Mark paused |
 | `POST /leases/:id/resume` | Clear the pause |
